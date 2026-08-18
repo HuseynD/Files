@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Files</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: white;
+            color: #222;
+        }
+
+        .header {
+            padding: 25px 30px;
+            border-bottom: 1px solid #ddd;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .file {
+            display: block;
+            padding: 14px 10px;
+            border-bottom: 1px solid #eee;
+            color: #0645ad;
+            text-decoration: underline;
+            font-size: 17px;
+        }
+
+        .file:hover {
+            background: #f5f5f5;
+        }
+
+        .loading {
+            padding: 20px 10px;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">Files</div>
+
+<div class="container" id="files">
+    <div class="loading">Fayllar yüklənir...</div>
+</div>
+
+<script>
+const owner = "HuseynD";
+const repo = "Files";
+
+async function loadFiles() {
+    const container = document.getElementById("files");
+
+    try {
+        const response = await fetch(
+            `https://api.github.com/repos/${owner}/${repo}/contents/`
+        );
+
+        const files = await response.json();
+
+        container.innerHTML = "";
+
+        files
+            .filter(file => file.type === "file" && file.name !== "index.html")
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .forEach(file => {
+
+                const link = document.createElement("a");
+
+                link.className = "file";
+                link.href = file.download_url;
+                link.textContent = file.name;
+                link.download = "";
+
+                container.appendChild(link);
+            });
+
+        if (container.innerHTML === "") {
+            container.innerHTML =
+                '<div class="loading">Heç bir fayl yoxdur.</div>';
+        }
+
+    } catch (error) {
+        container.innerHTML =
+            '<div class="loading">Faylları yükləmək mümkün olmadı.</div>';
+    }
+}
+
+loadFiles();
+</script>
+
+</body>
+</html>
